@@ -1,23 +1,25 @@
 """Deny Everything: The Golden Retriever Sofa Cushion Contest: copy the bundled image to /output/entry.png."""
-import os
+# Caught on the sofa cushion, denying everything with that face.
 import shutil
+from pathlib import Path
 
-SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "retriever.png")
-OUTPUT_PATH = "/output/entry.png"
 MAX_BYTES = 1048576
+IMAGE_NAME = "retriever.png"
 
 
-def main():
-    size = os.path.getsize(SOURCE)
-    if not 0 < size <= MAX_BYTES:
-        raise ValueError(f"image must be at most {MAX_BYTES} bytes")
+def run():
+    src = Path(__file__).resolve().parent / IMAGE_NAME
+    n = src.stat().st_size
+    if n == 0 or n > MAX_BYTES:
+        raise ValueError(f"image must be 1..{MAX_BYTES} bytes, got {n}")
+    dest = Path("/output/entry.png")
     try:
-        os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-        shutil.copyfile(SOURCE, OUTPUT_PATH)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dest)
     except OSError:
         pass
-    print(OUTPUT_PATH)
+    print(dest)
 
 
 if __name__ == "__main__":
-    main()
+    run()
